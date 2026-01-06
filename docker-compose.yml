@@ -1,0 +1,36 @@
+services:
+  hy-translate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hy-translate:latest
+    container_name: hy-translate
+    env_file:
+      - .env
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    volumes:
+      - ./models:/models
+    ports:
+      - "${API_PORT:-8800}:${API_PORT:-8800}"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${API_PORT:-8800}/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    shm_size: '8gb'
+
+  # Simple web UI
+  hy-translate-ui:
+    image: nginx:alpine
+    container_name: hy-translate-ui
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - hy-translate
+    restart: unless-stopped

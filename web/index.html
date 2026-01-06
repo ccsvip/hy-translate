@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HY-MT | 混元翻译</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light Theme (Default) */
+            --bg-primary: #f5f5f0;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #fafaf7;
+            --surface: #ffffff;
+            --border: #e5e5e0;
+            --border-hover: #d0d0c8;
+            --text-primary: #1a1a18;
+            --text-secondary: #5c5c58;
+            --text-muted: #9c9c98;
+            --accent: #c4a052;
+            --accent-dim: #a68836;
+            --accent-glow: rgba(196, 160, 82, 0.12);
+            --accent-text: #1a1a18;
+            --success: #22c55e;
+            --error: #ef4444;
+            --shadow: rgba(0, 0, 0, 0.06);
+            --font-display: 'Noto Serif SC', serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+
+        /* Dark Theme */
+        [data-theme="dark"] {
+            --bg-primary: #0c0c0e;
+            --bg-secondary: #141416;
+            --bg-tertiary: #1c1c1f;
+            --surface: #222226;
+            --border: #2c2c30;
+            --border-hover: #3c3c42;
+            --text-primary: #fafafa;
+            --text-secondary: #a8a8ad;
+            --text-muted: #68686d;
+            --accent: #e8c872;
+            --accent-dim: #c4a852;
+            --accent-glow: rgba(232, 200, 114, 0.15);
+            --accent-text: #0c0c0e;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Subtle background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse 100% 80% at 50% -30%, var(--accent-glow), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 2rem;
+            margin-bottom: 2rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: var(--accent-text);
+            font-weight: 700;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .logo-badge {
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            background: var(--accent-glow);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            margin-left: 0.25rem;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            padding: 0.5rem 0.875rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.offline {
+            background: var(--error);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--bg-tertiary);
+        }
+
+        /* Main content */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            animation: fadeIn 0.8s ease-out 0.15s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Language bar */
+        .language-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+        }
+
+        .lang-select-wrapper {
+            position: relative;
+        }
+
+        .lang-select {
+            appearance: none;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: 0.7rem 2.25rem 0.7rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 150px;
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+
+        .lang-select:hover {
+            border-color: var(--border-hover);
+        }
+
+        .lang-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .lang-select-wrapper::after {
+            content: '▾';
+            position: absolute;
+            right: 0.875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            font-size: 0.7rem;
+        }
+
+        .swap-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 1rem;
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+
+        .swap-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: rotate(180deg);
+        }
+
+        /* Translation panels */
+        .translation-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            flex: 1;
+            min-height: 380px;
+        }
+
+        @media (max-width: 800px) {
+            .translation-container {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+            .panel {
+                min-height: 200px;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .panel:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 2px 8px var(--shadow), 0 0 0 3px var(--accent-glow);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.875rem 1.125rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-tertiary);
+        }
+
+        .panel-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+
+        .panel-actions {
+            display: flex;
+            gap: 0.375rem;
+        }
+
+        .panel-btn {
+            padding: 0.35rem 0.625rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-family: var(--font-body);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .panel-btn:hover {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+        }
+
+        .panel-body {
+            flex: 1;
+            padding: 1rem 1.125rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        textarea {
+            flex: 1;
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            line-height: 1.75;
+            resize: none;
+        }
+
+        textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        textarea:focus {
+            outline: none;
+        }
+
+        .output-text {
+            flex: 1;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            line-height: 1.75;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .output-text.empty {
+            color: var(--text-muted);
+        }
+
+        .panel-footer {
+            padding: 0.625rem 1.125rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .char-count {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Action bar */
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1.25rem 0;
+        }
+
+        .btn {
+            padding: 0.8rem 1.75rem;
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
+            border: none;
+            color: var(--accent-text);
+            box-shadow: 0 2px 12px var(--accent-glow);
+            min-width: 140px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+        }
+
+        /* Loading state */
+        .loading-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast message */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            padding: 0.875rem 1.5rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: var(--error);
+            color: white;
+        }
+
+        .toast.success {
+            background: var(--success);
+            color: white;
+        }
+
+        /* Footer */
+        footer {
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .footer-link {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.4rem 0.75rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .footer-link:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        .footer-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.01em;
+        }
+
+        .footer-text span {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 1.25rem 1rem;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .header-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .language-bar {
+                flex-wrap: wrap;
+            }
+
+            .lang-select {
+                min-width: 130px;
+                font-size: 0.8rem;
+            }
+
+            .action-bar {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">译</div>
+                <span class="logo-text">混元翻译</span>
+                <span class="logo-badge">1.5</span>
+            </div>
+            <div class="header-controls">
+                <div class="status-indicator">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span id="statusText">检测中...</span>
+                </div>
+                <button class="theme-toggle" id="themeToggle" title="切换主题">🌙</button>
+            </div>
+        </header>
+
+        <main>
+            <div class="language-bar">
+                <div class="lang-select-wrapper">
+                    <select class="lang-select" id="sourceLang">
+                        <option value="auto">自动检测</option>
+                        <optgroup label="常用语言">
+                            <option value="zh">中文</option>
+                            <option value="en">English</option>
+                            <option value="ja">日本語</option>
+                            <option value="ko">한국어</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                            <option value="es">Español</option>
+                            <option value="pt">Português</option>
+                            <option value="ru">Русский</option>
+                        </optgroup>
+                        <optgroup label="亚洲语言">
+                            <option value="th">ไทย (泰语)</option>
+                            <option value="vi">Tiếng Việt (越南语)</option>
+                            <option value="ms">Bahasa Melayu (马来语)</option>
+                            <option value="id">Bahasa Indonesia (印尼语)</option>
+                            <option value="tl">Filipino (菲律宾语)</option>
+                            <option value="hi">हिन्दी (印地语)</option>
+                            <option value="km">ភាសាខ្មែរ (高棉语)</option>
+                            <option value="my">မြန်မာ (缅甸语)</option>
+                            <option value="bn">বাংলা (孟加拉语)</option>
+                            <option value="ta">தமிழ் (泰米尔语)</option>
+                            <option value="te">తెలుగు (泰卢固语)</option>
+                            <option value="mr">मराठी (马拉地语)</option>
+                            <option value="gu">ગુજરાતી (古吉拉特语)</option>
+                        </optgroup>
+                        <optgroup label="中东语言">
+                            <option value="ar">العربية (阿拉伯语)</option>
+                            <option value="fa">فارسی (波斯语)</option>
+                            <option value="he">עברית (希伯来语)</option>
+                            <option value="ur">اردو (乌尔都语)</option>
+                            <option value="tr">Türkçe (土耳其语)</option>
+                        </optgroup>
+                        <optgroup label="欧洲语言">
+                            <option value="it">Italiano (意大利语)</option>
+                            <option value="nl">Nederlands (荷兰语)</option>
+                            <option value="pl">Polski (波兰语)</option>
+                            <option value="cs">Čeština (捷克语)</option>
+                            <option value="uk">Українська (乌克兰语)</option>
+                        </optgroup>
+                        <optgroup label="中国方言/民族语言">
+                            <option value="zh-Hant">繁體中文</option>
+                            <option value="yue">粵語 (粤语)</option>
+                            <option value="bo">བོད་སྐད (藏语)</option>
+                            <option value="ug">ئۇيغۇرچە (维吾尔语)</option>
+                            <option value="mn">Монгол (蒙古语)</option>
+                            <option value="kk">Қазақша (哈萨克语)</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <button class="swap-btn" id="swapBtn" title="交换语言">⇄</button>
+
+                <div class="lang-select-wrapper">
+                    <select class="lang-select" id="targetLang">
+                        <optgroup label="常用语言">
+                            <option value="zh">中文</option>
+                            <option value="en" selected>English</option>
+                            <option value="ja">日本語</option>
+                            <option value="ko">한국어</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                            <option value="es">Español</option>
+                            <option value="pt">Português</option>
+                            <option value="ru">Русский</option>
+                        </optgroup>
+                        <optgroup label="亚洲语言">
+                            <option value="th">ไทย (泰语)</option>
+                            <option value="vi">Tiếng Việt (越南语)</option>
+                            <option value="ms">Bahasa Melayu (马来语)</option>
+                            <option value="id">Bahasa Indonesia (印尼语)</option>
+                            <option value="tl">Filipino (菲律宾语)</option>
+                            <option value="hi">हिन्दी (印地语)</option>
+                            <option value="km">ភាសាខ្មែរ (高棉语)</option>
+                            <option value="my">မြန်မာ (缅甸语)</option>
+                            <option value="bn">বাংলা (孟加拉语)</option>
+                            <option value="ta">தமிழ் (泰米尔语)</option>
+                            <option value="te">తెలుగు (泰卢固语)</option>
+                            <option value="mr">मराठी (马拉地语)</option>
+                            <option value="gu">ગુજરાતી (古吉拉特语)</option>
+                        </optgroup>
+                        <optgroup label="中东语言">
+                            <option value="ar">العربية (阿拉伯语)</option>
+                            <option value="fa">فارسی (波斯语)</option>
+                            <option value="he">עברית (希伯来语)</option>
+                            <option value="ur">اردو (乌尔都语)</option>
+                            <option value="tr">Türkçe (土耳其语)</option>
+                        </optgroup>
+                        <optgroup label="欧洲语言">
+                            <option value="it">Italiano (意大利语)</option>
+                            <option value="nl">Nederlands (荷兰语)</option>
+                            <option value="pl">Polski (波兰语)</option>
+                            <option value="cs">Čeština (捷克语)</option>
+                            <option value="uk">Українська (乌克兰语)</option>
+                        </optgroup>
+                        <optgroup label="中国方言/民族语言">
+                            <option value="zh-Hant">繁體中文</option>
+                            <option value="yue">粵語 (粤语)</option>
+                            <option value="bo">བོད་སྐད (藏语)</option>
+                            <option value="ug">ئۇيغۇرچە (维吾尔语)</option>
+                            <option value="mn">Монгол (蒙古语)</option>
+                            <option value="kk">Қазақша (哈萨克语)</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+
+            <div class="translation-container">
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">原文</span>
+                        <div class="panel-actions">
+                            <button class="panel-btn" id="pasteBtn">粘贴</button>
+                            <button class="panel-btn" id="clearBtn">清空</button>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <textarea id="sourceText" placeholder="输入或粘贴要翻译的文本..."></textarea>
+                    </div>
+                    <div class="panel-footer">
+                        <span class="char-count"><span id="charCount">0</span> 字符</span>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">译文</span>
+                        <div class="panel-actions">
+                            <button class="panel-btn" id="copyBtn">复制</button>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="output-text empty" id="targetText">翻译结果将显示在这里...</div>
+                    </div>
+                    <div class="panel-footer">
+                        <span class="char-count"><span id="outputCount">0</span> 字符</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-bar">
+                <button class="btn btn-secondary" id="clearAllBtn">清空全部</button>
+                <button class="btn btn-primary" id="translateBtn">
+                    <span class="btn-text">开始翻译</span>
+                </button>
+            </div>
+        </main>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-links">
+                    <a class="footer-link" id="apiDocsLink" href="#" target="_blank">📄 API 文档</a>
+                    <a class="footer-link" id="healthLink" href="#" target="_blank">💚 健康检查</a>
+                    <a class="footer-link" id="langLink" href="#" target="_blank">🌐 语言列表</a>
+                </div>
+                <p class="footer-text">Powered by <span>Tencent Hunyuan</span> · 支持 33+ 种语言</p>
+            </div>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const CONFIG = { API_PORT: 8800 };
+        const API_HOST = window.location.hostname;
+        const API_URL = `http://${API_HOST}:${CONFIG.API_PORT}`;
+
+        // Elements
+        const $ = id => document.getElementById(id);
+        const sourceText = $('sourceText');
+        const targetText = $('targetText');
+        const sourceLang = $('sourceLang');
+        const targetLang = $('targetLang');
+        const translateBtn = $('translateBtn');
+        const charCount = $('charCount');
+        const outputCount = $('outputCount');
+        const statusDot = $('statusDot');
+        const statusText = $('statusText');
+        const toast = $('toast');
+        const themeToggle = $('themeToggle');
+
+        // Theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+        themeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            themeToggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        });
+
+        // Character count
+        sourceText.addEventListener('input', () => {
+            charCount.textContent = sourceText.value.length;
+        });
+
+        // Swap languages
+        $('swapBtn').addEventListener('click', () => {
+            if (sourceLang.value !== 'auto') {
+                [sourceLang.value, targetLang.value] = [targetLang.value, sourceLang.value];
+            }
+        });
+
+        // Clear
+        $('clearBtn').addEventListener('click', () => {
+            sourceText.value = '';
+            charCount.textContent = '0';
+        });
+
+        $('clearAllBtn').addEventListener('click', () => {
+            sourceText.value = '';
+            targetText.textContent = '翻译结果将显示在这里...';
+            targetText.classList.add('empty');
+            charCount.textContent = '0';
+            outputCount.textContent = '0';
+        });
+
+        // Paste
+        $('pasteBtn').addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                sourceText.value = text;
+                charCount.textContent = text.length;
+            } catch { showToast('无法访问剪贴板', 'error'); }
+        });
+
+        // Copy (fallback for non-HTTPS)
+        function copyToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            }
+            // Fallback
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                return Promise.resolve();
+            } catch (e) {
+                return Promise.reject(e);
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        $('copyBtn').addEventListener('click', async () => {
+            if (!targetText.classList.contains('empty')) {
+                try {
+                    await copyToClipboard(targetText.textContent);
+                    showToast('已复制', 'success');
+                } catch { showToast('复制失败', 'error'); }
+            }
+        });
+
+        // Toast
+        function showToast(msg, type = '') {
+            toast.textContent = msg;
+            toast.className = 'toast show' + (type ? ' ' + type : '');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // Translate
+        async function doTranslate() {
+            const text = sourceText.value.trim();
+            if (!text) return;
+
+            const btnText = translateBtn.querySelector('.btn-text');
+            translateBtn.disabled = true;
+            btnText.innerHTML = '<span class="loading-spinner"></span> 翻译中';
+
+            const startTime = performance.now();
+
+            try {
+                const res = await fetch(`${API_URL}/translate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        text,
+                        target_lang: targetLang.value,
+                        source_lang: sourceLang.value === 'auto' ? null : sourceLang.value
+                    })
+                });
+
+                if (!res.ok) throw new Error((await res.json()).detail || '翻译失败');
+
+                const data = await res.json();
+                const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+                
+                targetText.textContent = data.translated;
+                targetText.classList.remove('empty');
+                outputCount.textContent = data.translated.length;
+                
+                // Update status on successful translate
+                updateStatus(true, 'gpu');
+                showToast(`翻译完成，耗时 ${elapsed}s`, 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                translateBtn.disabled = false;
+                btnText.textContent = '开始翻译';
+            }
+        }
+
+        translateBtn.addEventListener('click', doTranslate);
+        sourceText.addEventListener('keydown', e => {
+            if (e.ctrlKey && e.key === 'Enter') doTranslate();
+        });
+
+        // Status check
+        function updateStatus(online, mode = '') {
+            if (online) {
+                statusDot.classList.remove('offline');
+                statusText.textContent = mode ? `在线 · ${mode.toUpperCase()}` : '在线';
+            } else {
+                statusDot.classList.add('offline');
+                statusText.textContent = '离线';
+            }
+        }
+
+        async function checkStatus() {
+            try {
+                const res = await fetch(`${API_URL}/health`, { 
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    updateStatus(true, data.mode);
+                } else {
+                    updateStatus(false);
+                }
+            } catch {
+                // Try translate endpoint as fallback
+                try {
+                    const res = await fetch(`${API_URL}/languages`);
+                    updateStatus(res.ok, res.ok ? 'gpu' : '');
+                } catch {
+                    updateStatus(false);
+                }
+            }
+        }
+
+        checkStatus();
+        setInterval(checkStatus, 30000);
+
+        // Set API links
+        $('apiDocsLink').href = `${API_URL}/docs`;
+        $('healthLink').href = `${API_URL}/health`;
+        $('langLink').href = `${API_URL}/languages`;
+    </script>
+</body>
+</html>
